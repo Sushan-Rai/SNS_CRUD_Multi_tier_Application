@@ -1,24 +1,22 @@
+using Microsoft.EntityFrameworkCore;
 using Models;
 
 namespace DataAccessLayer
 {
     public class NotificationRepository : AbstractRepository<int, Notification>
     {
-        public NotificationRepository()
+        public override Notification? Get(int key)
         {
-            _items = new Dictionary<int, Notification>();
-        }
-        public Notification this[int index]
-        {
-            get { return _items[index]; }
-            set { _items[index] = value; }
-        }
-        int id = 0;
-        public override Notification Create(Notification notification)
-        {
-            notification.Id = (++id);
-            _items.Add(id, notification);
+            var notification = context.Notifications
+                .Include(n => n.User)
+                .SingleOrDefault(n => n.Id == key);
             return notification;
         }
+
+        public override List<Notification> GetValues()
+        {
+            return context.Notifications.Include(n => n.User).ToList();
+        }
+
     }
 }

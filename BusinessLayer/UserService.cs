@@ -76,19 +76,22 @@ namespace BusinessLayer
             }
 
             Console.WriteLine("Enter new details:");
+
             try
             {
-                User user = TakeUserDetails();
-                ValidateUser(user);
-                user.Id = id;
-                var userUpdate = users.Update(id, user);
-                if (userUpdate == null)
-                {
-                    System.Console.WriteLine("User id not found");
-                    return;
-                }
-                System.Console.WriteLine("User updated successfully");
-                System.Console.WriteLine(userUpdate);
+                User updatedData = TakeUserDetails();
+
+                ValidateUser(updatedData);
+
+                existingUser.FirstName = updatedData.FirstName;
+                existingUser.LastName = updatedData.LastName;
+                existingUser.Email = updatedData.Email;
+                existingUser.Phone = updatedData.Phone;
+
+                var userUpdate = users.Update(id, existingUser);
+
+                Console.WriteLine("User updated successfully");
+                Console.WriteLine(userUpdate);
             }
             catch (UserValidationException ex)
             {
@@ -102,13 +105,20 @@ namespace BusinessLayer
 
         public void DeleteUser(int id)
         {
-            var user = users.Delete(id);
-            if (user == null)
+            try
             {
-                System.Console.WriteLine("No records found");
-                return;
+                var user = users.Delete(id);
+                if (user == null)
+                {
+                    System.Console.WriteLine("No records found");
+                    return;
+                }
+                System.Console.WriteLine($"Deleted record {user}");
             }
-            System.Console.WriteLine($"Deleted record {user}");
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Cannot delete user. {ex.InnerException?.Message ?? ex.Message}");
+            }
         }
 
         private void ValidateUser(User user)

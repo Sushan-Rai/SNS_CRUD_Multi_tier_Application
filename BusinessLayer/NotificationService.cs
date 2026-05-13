@@ -85,21 +85,22 @@ namespace BusinessLayer
                 {
                     ValidateNotification(message, type);
                     INotificationSender sender;
+                    Notification notification;
                     if (type == Notification.NotifType.SMS)
                     {
                         sender = new SmsNotificationSender();
+                        notification = new SMSNotification();
+                        notification.Message = message;
+                        notification.Timestamp = DateTime.UtcNow;
                     }
                     else
                     {
                         sender = new EmailNotificationSender();
+                        notification = new EmailNotification();
+                        notification.Message = message;
+                        notification.Timestamp = DateTime.UtcNow;
                     }
-
-                    Notification notification = new Notification
-                    {
-                        Message = message,
-                        Timestamp = DateTime.Now,
-                        TypeOfNotification = type
-                    };
+                    notification.UserId = user.Id;
 
                     notification = _notificationRepository.Create(notification);
 
@@ -115,6 +116,10 @@ namespace BusinessLayer
                 catch (Exception e)
                 {
                     Console.WriteLine($"Validation Failed: {e.Message}");
+                    if (e.InnerException != null)
+                    {
+                        Console.WriteLine($"Inner Error: {e.InnerException.Message}");
+                    }
                 }
             }
             else
@@ -126,23 +131,13 @@ namespace BusinessLayer
                 {
                     ValidateNotification(message, type);
                     INotificationSender sender;
-                    if (type == Notification.NotifType.SMS)
-                    {
-                        sender = new SmsNotificationSender();
-                    }
-                    else
-                    {
-                        sender = new EmailNotificationSender();
-                    }
 
-                    Notification notification = new Notification
-                    {
-                        Message = message,
-                        Timestamp = DateTime.Now,
-                        TypeOfNotification = type
-                    };
-
-                    notification = _notificationRepository.Create(notification);
+                    //Notification notification = new Notification
+                    //{
+                    //    Message = message,
+                    //    Timestamp = DateTime.UtcNow,
+                    //    TypeOfNotification = type
+                    //};
 
                     var users = _userRepository.GetValues();
 
@@ -154,9 +149,27 @@ namespace BusinessLayer
                     
                     foreach(var user in users)
                     {
+                        Notification notification;
+                        if (type == Notification.NotifType.SMS)
+                        {
+                            sender = new SmsNotificationSender();
+                            notification = new SMSNotification();
+                            notification.Message = message;
+                            notification.Timestamp = DateTime.UtcNow;
+                        }
+                        else
+                        {
+                            sender = new EmailNotificationSender();
+                            notification = new EmailNotification();
+                            notification.Message = message;
+                            notification.Timestamp = DateTime.UtcNow;
+                        }
+                        notification.UserId = user.Id;
+
+                        notification = _notificationRepository.Create(notification);
                         sender.Send(user, notification);
                     }
-                    Console.WriteLine($"Notification with notification id : {notification.Id} sent successfully.");
+                    Console.WriteLine($"Notifications sent successfully.");
 
                 }
                 catch (NotificationValidationException ex)
@@ -171,13 +184,20 @@ namespace BusinessLayer
         }
         public void DeleteNotification(int id)
         {
-            var notification = _notificationRepository.Delete(id);
-            if(notification == null)
+            try 
             {
-                Console.WriteLine("No id found in the records");
-                return;
+                var notification = _notificationRepository.Delete(id);
+                if(notification == null)
+                {
+                    Console.WriteLine("No id found in the records");
+                    return;
+                }
+                Console.WriteLine(notification+ " deleted from the records");
             }
-            Console.WriteLine(notification+ " deleted from the records");
+            catch (Exception ex)
+            {
+                Console.WriteLine($"An error occurred: {ex.InnerException?.Message ?? ex.Message}");
+            }
         }
 
         public void DisplaySentNotifications()

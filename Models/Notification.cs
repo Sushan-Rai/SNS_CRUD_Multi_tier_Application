@@ -11,22 +11,22 @@ namespace Models
         public string Message { get; set; } = string.Empty;
         public DateTime Timestamp { get; set; }
         public NotifType TypeOfNotification { get; set; }
+        public int UserId { get; set; }
+        public User? User { get; set; }
 
         public Notification()
         {
         }
 
-        public Notification(int id, string message, DateTime timestamp, NotifType typeOfNotification)
+        public Notification(string message, DateTime timestamp)
         {
-            Id = id;
             Message = message;
             Timestamp = timestamp;
-            TypeOfNotification = typeOfNotification;
         }
 
         public override string ToString()
         {
-            return $"Id : {Id}\nMessage : {Message}\ntimestamp : {Timestamp}\nNotifType : {TypeOfNotification}";
+            return $"Id : {Id}\nMessage : {Message}\ntimestamp : {Timestamp}\nNotifType : {TypeOfNotification}\nUser details as follows:\n{User}";
         }
     }
 }
